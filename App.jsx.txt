@@ -1,0 +1,63 @@
+import { useState, useEffect } from "react";
+
+export default function App() {
+  const [tasks, setTasks] = useState([]);
+  const [text, setText] = useState("");
+  const [time, setTime] = useState("");
+  const [type, setType] = useState("Schedule");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("routine-data");
+    if (saved) setTasks(JSON.parse(saved));
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("routine-data", JSON.stringify(tasks));
+  }, [tasks]);
+
+  const addTask = () => {
+    if (!text) return;
+    setTasks([...tasks, { id: Date.now(), text, time, type }]);
+    setText("");
+    setTime("");
+  };
+
+  const removeTask = (id) => {
+    setTasks(tasks.filter((t) => t.id !== id));
+  };
+
+  return (
+    <div style={{ padding: 40, fontFamily: "Arial" }}>
+      <h1>Daily Routine Manager</h1>
+
+      <input
+        placeholder="Task / Exam / Plan"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+
+      <input
+        type="time"
+        value={time}
+        onChange={(e) => setTime(e.target.value)}
+      />
+
+      <select value={type} onChange={(e) => setType(e.target.value)}>
+        <option>Schedule</option>
+        <option>Exam</option>
+        <option>Task</option>
+      </select>
+
+      <button onClick={addTask}>Add</button>
+
+      <div style={{ marginTop: 20 }}>
+        {tasks.map((t) => (
+          <div key={t.id}>
+            {t.text} - {t.time} ({t.type})
+            <button onClick={() => removeTask(t.id)}>Delete</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
